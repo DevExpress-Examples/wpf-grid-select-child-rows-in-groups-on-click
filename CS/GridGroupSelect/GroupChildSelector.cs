@@ -5,7 +5,7 @@ using System.Windows.Input;
 
 namespace dxSample {
     public class GroupChildSelector : DependencyObject {
-        static readonly DependencyProperty ModeProperty = DependencyProperty.RegisterAttached("Mode", typeof(ChildSelectionMode), typeof(GroupChildSelector), new PropertyMetadata(ChildSelectionMode.None, new PropertyChangedCallback(OnModeChanged)));
+        public static readonly DependencyProperty ModeProperty = DependencyProperty.RegisterAttached("Mode", typeof(ChildSelectionMode), typeof(GroupChildSelector), new PropertyMetadata(ChildSelectionMode.None, new PropertyChangedCallback(OnModeChanged)));
 
         public static ChildSelectionMode GetMode(DependencyObject obj) {
             return (ChildSelectionMode)obj.GetValue(ModeProperty);
@@ -17,6 +17,9 @@ namespace dxSample {
         static void OnModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
             if (!(d is TableView)) return;
             TableView view = (d as TableView);
+            view.PreviewMouseLeftButtonUp -= OnPreviewMouseLeftButtonUp;
+            view.Grid.GroupRowExpanding -= OnGroupRowExpanding;
+            if ((ChildSelectionMode)e.NewValue == ChildSelectionMode.None) return;
             view.PreviewMouseLeftButtonUp += OnPreviewMouseLeftButtonUp;
             view.Grid.GroupRowExpanding += OnGroupRowExpanding;
         }
