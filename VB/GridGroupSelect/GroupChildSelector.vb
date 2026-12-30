@@ -7,7 +7,7 @@ Namespace dxSample
     Public Class GroupChildSelector
         Inherits DependencyObject
 
-        Private Shared ReadOnly ModeProperty As DependencyProperty = DependencyProperty.RegisterAttached("Mode", GetType(ChildSelectionMode), GetType(GroupChildSelector), New PropertyMetadata(ChildSelectionMode.None, New PropertyChangedCallback(AddressOf OnModeChanged)))
+        Public Shared ReadOnly ModeProperty As DependencyProperty = DependencyProperty.RegisterAttached("Mode", GetType(ChildSelectionMode), GetType(GroupChildSelector), New PropertyMetadata(ChildSelectionMode.None, New PropertyChangedCallback(AddressOf OnModeChanged)))
 
         Public Shared Function GetMode(ByVal obj As DependencyObject) As ChildSelectionMode
             Return CType(obj.GetValue(ModeProperty), ChildSelectionMode)
@@ -20,6 +20,9 @@ Namespace dxSample
         Private Shared Sub OnModeChanged(ByVal d As DependencyObject, ByVal e As DependencyPropertyChangedEventArgs)
             If Not(TypeOf d Is TableView) Then Return
             Dim view As TableView = TryCast(d, TableView)
+            RemoveHandler view.PreviewMouseLeftButtonUp, AddressOf OnPreviewMouseLeftButtonUp
+            RemoveHandler view.Grid.GroupRowExpanding, AddressOf OnGroupRowExpanding
+            If CType(e.NewValue, ChildSelectionMode) = ChildSelectionMode.None Then Return
             AddHandler view.PreviewMouseLeftButtonUp, AddressOf OnPreviewMouseLeftButtonUp
             AddHandler view.Grid.GroupRowExpanding, AddressOf OnGroupRowExpanding
         End Sub
